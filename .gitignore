@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+config.yaml
+data/
+work/
+results/
+*.nii
+*.nii.gz
+*.vvg
+.DS_Store
+.ipynb_checkpoints/

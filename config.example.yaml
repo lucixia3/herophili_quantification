@@ -1,0 +1,29 @@
+# Copy to config.yaml and edit. Every path may also be set through an
+# environment variable, for example TORCULA_SEGMENTATIONS.
+
+# One NIfTI sinus segmentation per case, named <pid>.nii.gz.
+# Labels: 2 straight sinus, 5 superior sagittal sinus, 6 transverse sinuses.
+segmentations: data/segmentations
+
+# Reference standard. Columns: pid, label_gt
+#   1 confluent, 2 SSS-divergent, 3 SS-divergent, 4 circular, 5 trifurcated
+labels_csv: data/labels.csv
+
+# Scratch space. One subdirectory per case holds its Voreen run, so a
+# re-run reuses whatever is already there.
+work: work
+
+# Tables, figures and cached fold scores.
+results: results
+
+# The voreentool binary. On Windows this is voreentool.exe inside the
+# unpacked Voreen release. See docs/voreen.md.
+voreentool: /opt/voreen/voreentool
+
+# The VesselGraphCreator workspace shipped with this repository. Do not edit
+# the placeholder paths inside it; the pipeline rewrites them per case.
+workspace: voreen/vesselgraph_workspace.vws
+
+half_mm: 35.0        # half-width of the analysis cube, fixed a priori
+seed: 42             # the cross-validation seed used throughout the paper
+voreen_timeout: 300  # seconds per case
