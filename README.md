@@ -124,13 +124,6 @@ docs/         descriptors, Voreen setup, reproduction steps
 tests/        fast checks
 ```
 
-## 🔒 Data and weights
-
-Imaging data are pseudonymised clinical studies and cannot be shared under the
-study's ethics approval (IIB Sant Pau, IIBSP-HOP-2021-01); they are available
-from the corresponding author on reasonable request. The weights of the
-in-house sinus segmentation model are not released here and will accompany the
-companion segmentation manuscript.
 
 ## 📝 Citation
 
