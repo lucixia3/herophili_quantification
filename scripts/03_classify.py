@@ -18,7 +18,8 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-from sklearn.metrics import brier_score_loss, classification_report, confusion_matrix
+from sklearn.metrics import (brier_score_loss, classification_report,
+                             confusion_matrix, roc_curve)
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from torcula.config import Config                                    # noqa: E402
@@ -104,9 +105,23 @@ def main() -> None:
           f"(no-skill reference {prevalence * (1 - prevalence):.3f}), "
           f"intercept shift {a_hat:+.3f}")
 
+    # per-fold ROC curves, so the figure can show the estimate the text quotes
+    # rather than one partition's pooled curve
+    from torcula.models import forest
+    fpr_grid = np.linspace(0, 1, 201)
+    tprs = []
+    for train, test in splits_bin:
+        model = forest(seed=cfg.seed)
+        model.fit(X[train], y_bin[train])
+        fpr, tpr, _ = roc_curve(y_bin[test], model.predict_proba(X[test])[:, 1])
+        interpolated = np.interp(fpr_grid, fpr, tpr)
+        interpolated[0] = 0.0
+        tprs.append(interpolated)
+
     np.savez(cfg.results / "binary_oof.npz", p=p_oof, p_recalibrated=p_rec,
              y=y_bin, y_hat=y_hat, taus=taus, a_hat=a_hat,
-             confusion=confusion_matrix(y_bin, y_hat))
+             confusion=confusion_matrix(y_bin, y_hat),
+             fpr_grid=fpr_grid, tprs=np.array(tprs), fold_auc=auc_forest)
 
     # ---- leave-one-measure-out contribution ------------------------------
     rows = []

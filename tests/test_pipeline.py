@@ -168,3 +168,36 @@ def test_nadeau_bengio_is_more_conservative_than_a_plain_t_test():
     corrected = models.nadeau_bengio(diff, n_train=212, n_test=54)["p_value"]
     plain = ttest_1samp(diff, 0.0).pvalue
     assert corrected > plain
+
+
+def test_effects_against_reference_is_unconditional_and_signed():
+    import pandas as pd
+    rng = np.random.default_rng(3)
+    n = 120
+    labels = rng.choice([1, 2, 3, 4, 5], n, p=[.5, .05, .3, .1, .05])
+    df = pd.DataFrame({"high_in_variants": labels.astype(float) + rng.normal(0, .1, n),
+                       "pure_noise": rng.normal(0, 1, n),
+                       "label_gt": labels})
+    out = stats.effects_against_reference(
+        df, ["high_in_variants", "pure_noise"], n_boot=80)
+    # one row per measure and per non-reference phenotype, nothing dropped
+    assert len(out) == 2 * 4
+    assert set(out.phenotype) == {"SSS_divergent", "SS_divergent",
+                                  "circular", "trifurcated"}
+    # a measure that rises with the code separates every phenotype upward
+    rising = out[out.measure == "high_in_variants"]
+    assert (rising.r > 0.9).all(), rising[["phenotype", "r"]]
+    assert (rising.lo <= rising.r).all() and (rising.r <= rising.hi).all()
+    # noise stays near zero and its interval covers it
+    noise = out[out.measure == "pure_noise"]
+    assert (noise.lo < 0).all() and (noise.hi > 0).all()
+
+
+def test_effects_returns_nan_rather_than_dropping_a_small_group():
+    import pandas as pd
+    labels = np.array([1] * 20 + [2] * 2 + [3] * 20 + [4] * 20 + [5] * 20)
+    df = pd.DataFrame({"v": np.arange(len(labels), dtype=float), "label_gt": labels})
+    out = stats.effects_against_reference(df, ["v"], n_boot=40)
+    tiny = out[out.phenotype == "SSS_divergent"].iloc[0]
+    assert tiny.n_cmp == 2 and np.isnan(tiny.r)
+    assert out.r.notna().sum() == 3

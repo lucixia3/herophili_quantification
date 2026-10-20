@@ -62,7 +62,7 @@ def forest(seed: int = SEED):
 def logistic(seed: int = SEED):
     return ImbPipeline([
         ("impute", SimpleImputer(strategy="median")),
-        ("clf", LogisticRegression(penalty="l2", max_iter=2000, random_state=seed)),
+        ("clf", LogisticRegression(max_iter=2000, random_state=seed)),
     ])
 
 
@@ -123,15 +123,28 @@ def recalibrate_intercept(p, y):
     """Intercept-only logistic recalibration of out-of-fold posteriors.
 
     The balanced forest under-samples the majority class, so its posteriors
-    systematically overstate the probability of a variant. Shifting the
-    intercept fixes the level without touching the ranking, which is why the
-    AUC is unchanged and the Brier score improves.
+    systematically overstate the probability of a variant. The fix is a single
+    shift ``a`` added to the logit of every posterior, chosen by maximum
+    likelihood. Because it is a monotone transformation the ranking, and so
+    the AUC, is untouched; only the level moves, which is what the Brier score
+    is complaining about.
+
+    Returns ``(recalibrated_probabilities, a)``.
     """
+    from scipy.optimize import minimize_scalar
+
     eps = 1e-6
-    logit = np.log(np.clip(p, eps, 1 - eps) / (1 - np.clip(p, eps, 1 - eps)))
-    model = LogisticRegression(fit_intercept=True, penalty=None, max_iter=1000)
-    model.fit(np.zeros((len(y), 1)), y)
-    a_hat = float(model.intercept_[0] - np.mean(logit))
+    clipped = np.clip(p, eps, 1 - eps)
+    logit = np.log(clipped / (1 - clipped))
+
+    def negative_log_likelihood(a):
+        z = logit + a
+        # log(1 + exp(z)) computed stably
+        log1p_exp = np.logaddexp(0.0, z)
+        return float(-(y * (z - log1p_exp) + (1 - y) * (-log1p_exp)).sum())
+
+    a_hat = float(minimize_scalar(negative_log_likelihood, bounds=(-5, 5),
+                                  method="bounded").x)
     return 1 / (1 + np.exp(-(logit + a_hat))), a_hat
 
 

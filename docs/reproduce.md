@@ -45,6 +45,14 @@ confluent reference: `sss_lateral_dev` separates SSS-divergent
 (|r| = 0.60, p = 0.006); `gap_sss_straight` separates SS-divergent
 (|r| = 0.47, p < 0.001); `tda_H1_sum` separates circular (0.38) and
 trifurcated (0.56); `ang_sss_straight` separates trifurcated (0.57).
+This step also writes `effects_vs_reference.csv`: the rank-biserial effect
+against the confluent group for all 22 measures and all four other
+phenotypes, 88 rows, each with a 1000-resample percentile interval, whether
+or not the pairwise test passed. Two of the 88 come back as `nan`, both on
+`dr_mixing_index`, where fewer than three SSS-divergent or trifurcated cases
+have the measure defined. That file is what `scripts/05_figures.py` turns
+into the paper's Figure 3, and reporting it in full is the point: quoting
+effect sizes only where a test was significant is a selected summary.
 
 **Step 3, classification.**
 

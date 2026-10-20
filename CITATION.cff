@@ -1,21 +1,21 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite both the paper and the graph extractor it builds on."
-title: "torcula-graph: automated graph-based morphometry of the torcular Herophili on CT angiography"
+title: "herophili_quantification: graph-based morphometry of the torcular Herophili on CT angiography"
 version: 1.0.0
 license: MIT
 type: software
+repository-code: "https://github.com/lucixia3/herophili_quantification"
 authors:
   - family-names: Borrego
     given-names: Lucia
-    affiliation: "Hospital de la Santa Creu i Sant Pau / Institut de Recerca Sant Pau, Barcelona"
-  - family-names: Zhang
-    given-names: Hong
   - family-names: García-Hidalgo
     given-names: Clemente
+  - family-names: Zhang
+    given-names: Hong
+  - family-names: Bolukcu
+    given-names: Aysenur
   - family-names: de Anta-Azkarate
     given-names: Irati
-  - family-names: Molina
-    given-names: Rocio
   - family-names: Granell
     given-names: Esther
   - family-names: Mata
@@ -26,11 +26,26 @@ authors:
     given-names: Josep
 preferred-citation:
   type: article
-  title: "From visual typology to computable anatomy: graph-based morphometry of the torcular Herophili on CT angiography"
+  title: "The five-type torcular Herophili taxonomy is only moderately reproducible: a graph-based CT angiography study"
   year: 2026
+  status: in-review
   authors:
     - family-names: Borrego
       given-names: Lucia
+    - family-names: García-Hidalgo
+      given-names: Clemente
+    - family-names: Zhang
+      given-names: Hong
+    - family-names: Bolukcu
+      given-names: Aysenur
+    - family-names: de Anta-Azkarate
+      given-names: Irati
+    - family-names: Granell
+      given-names: Esther
+    - family-names: Mata
+      given-names: Christian
+    - family-names: Giraldo
+      given-names: Beatriz F.
     - family-names: Munuera
       given-names: Josep
 references:

@@ -111,9 +111,11 @@ other phenotype pairwise.
 
 ### `tda_H1_n`, `tda_H1_sum`, `tda_H0_mean`
 Persistent homology of the sinus union: number of `H1` generators, total `H1`
-persistence in millimetres, and mean `H0` persistence. Computed on a cubical
-complex from the sub-level filtration of the negative Euclidean distance
-transform, after resampling the mask so its longest axis is 48 voxels.
+persistence and mean `H0` persistence. Computed on a cubical complex from the
+sub-level filtration of the negative Euclidean distance transform, after
+resampling the mask so its longest axis is 48 voxels. The distance transform
+is taken on that 48-voxel grid without voxel spacing, so persistence is in
+**grid units** (about 0.9 to 1.3 mm each), not millimetres.
 Because they are computed on the mask they are independent of the graph
 extractor, but for the same reason they respond to the mask's roughness and
 extent. They behave as channel-complexity indices: elevated in all the

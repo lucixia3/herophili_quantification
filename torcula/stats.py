@@ -86,6 +86,52 @@ def panel_statistics(df: pd.DataFrame, measures, label_col: str = "label_gt"):
     return omnibus, pd.DataFrame(per_group), pd.DataFrame(posthoc)
 
 
+def effects_against_reference(df: pd.DataFrame, measures, label_col: str = "label_gt",
+                              reference: int = 1, n_boot: int = 1000,
+                              seed: int = 42):
+    """Rank-biserial effect of every measure against one reference phenotype,
+    for every other phenotype, with percentile bootstrap intervals.
+
+    This is deliberately unconditional: every measure and every phenotype gets
+    an interval whether or not the pairwise test was significant, because
+    reporting effect sizes only where a test passed is a selected, and so
+    biased, summary. Comparisons with fewer than three cases on either side
+    are returned with ``nan`` rather than dropped, so the coverage stays
+    visible.
+
+    Returns one row per (measure, phenotype) with ``r``, ``lo``, ``hi`` and the
+    two group sizes.
+    """
+    rng = np.random.default_rng(seed)
+    labels = df[label_col].astype(int).values
+    others = [c for c in ORDER if c != reference]
+    rows = []
+    for name in measures:
+        values = df[name].values.astype(float)
+        ref = values[labels == reference]
+        ref = ref[~np.isnan(ref)]
+        for code in others:
+            cmp_ = values[labels == code]
+            cmp_ = cmp_[~np.isnan(cmp_)]
+            if len(ref) < 3 or len(cmp_) < 3:
+                rows.append(dict(measure=name, phenotype=PHENOTYPES[code],
+                                 code=code, n_ref=len(ref), n_cmp=len(cmp_),
+                                 r=np.nan, lo=np.nan, hi=np.nan))
+                continue
+            draws = np.empty(n_boot)
+            for i in range(n_boot):
+                a = rng.choice(cmp_, len(cmp_), replace=True)
+                b = rng.choice(ref, len(ref), replace=True)
+                draws[i] = rank_biserial(a, b)
+            draws = draws[~np.isnan(draws)]
+            lo, hi = (np.percentile(draws, [2.5, 97.5]) if len(draws)
+                      else (np.nan, np.nan))
+            rows.append(dict(measure=name, phenotype=PHENOTYPES[code],
+                             code=code, n_ref=len(ref), n_cmp=len(cmp_),
+                             r=rank_biserial(cmp_, ref), lo=lo, hi=hi))
+    return pd.DataFrame(rows)
+
+
 def icc1(df: pd.DataFrame, value_col: str, subject_col: str = "pid") -> float:
     """ICC(1), one-way random effects, for repeated measurements per subject.
 
